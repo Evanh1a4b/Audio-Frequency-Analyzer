@@ -1,37 +1,28 @@
-%% Stage 5 | Why can one steady tone produce several visible FFT bins?
-% Use Work as your Current Folder. You need your Stage 2 computeSpectrum.
-% Write your own experiment below each TODO; keep the cases comparable.
-% Use generated samples so each trial has a known input frequency.
+%% Compare a bin-centered reference with two intervals of the same WAV.
+here = fileparts(mfilename('fullpath'));
+[tone,fs] = audioread(fullfile(here,'..','Resources','leakageTone.wav'));
+reference = 0.5*sin(2*pi*440*(0:fs-1)'/fs);
+signals = {reference, tone(1:fs), tone};
+labels = {'440 Hz over 1 s','440.5 Hz over 1 s','440.5 Hz over 2 s'};
+notes = {'440 whole cycles','Halfway between bins','881 whole cycles'};
+fig = figure('Name','Spectral leakage','Position',[100 100 850 760],'Color','w');
+theme(fig,'light');
+layout = tiledlayout(fig,3,1);
+title(layout,'How observation time changes the measured spectrum');
+for trial = 1:3
+    [f,a,df,p,h] = computeSpectrum(signals{trial},fs);
+    fprintf('%s: spacing %g Hz, peak %g Hz, height %.5f\n',labels{trial},df,p,h);
+    nexttile;
+    nearby = f>=435 & f<=446;
+    stem(f(nearby),a(nearby),'filled','LineWidth',1.4,'Color',[0.02 0.37 0.49]);
+    axis([435 446 0 0.56]);
+    grid on;
+    title(sprintf('%s  |  %g Hz spacing',labels{trial},df));
+    text(435.2,0.43,notes{trial});
+    ylabel('Peak amplitude');
+end
+xlabel(layout,'Frequency (Hz)');
+% A whole number of cycles places the tone on a bin. With 440.5 cycles,
+% the finite record spreads the measured amplitude across neighboring bins.
+exportgraphics(fig,fullfile(here,'leakage-comparison.png'),'Resolution',140);
 
-%% 1. Predict the result before plotting
-% Hold the sampling rate at 8000 samples/s and the sine amplitude at 0.5.
-% Trial   Tone (Hz)   Duration (s)   Samples   Bin spacing (Hz)
-%   A       440            1          8000             1
-%   B       440.5          1          8000             1
-%   C       440.5          2         16000             0.5
-% TODO: For each trial divide tone frequency by bin spacing. Which ratios
-% are integers? Predict which plots will concentrate the tone in one bin.
-
-%% 2. Generate and measure the three independent trials
-% TODO: For each row above, calculate the sample count from duration and fs.
-% Build the times starting at zero and ending one sample before duration.
-% Generate one sine (same amplitude each time). Call computeSpectrum.
-% Record trial name, sample count, returned spacing, peak Hz and peak height.
-% Check the counts before plotting. Trial C needs twice as many actual
-% samples as B; recording longer is the change being tested.
-
-%% 3. Make a figure that lets you compare the trials fairly
-% TODO: Use one panel per trial. Use stem so individual bins are visible.
-% Use the returned frequency axis for each trial. Label Hz and peak amplitude.
-% For all three panels show 435 to 446 Hz and heights from 0 to 0.55.
-% Title each panel with the input frequency and duration. Save the figure.
-% A: look for 440 Hz at 0.5. B: inspect the 440 and 441 Hz bins and their
-% neighbors; the largest height is below 0.5. C: expect 440.5 Hz at 0.5.
-% Tiny rounding residuals in A and C are normal.
-
-%% 4. Explain what changed
-% TODO: Write two sentences in comments beneath this section.
-% A versus B: what changed while duration and bin spacing stayed fixed?
-% B versus C: why can the same tone land on a bin in the longer recording?
-% Checkpoint: point to the middle panel and explain why multiple visible bins
-% can come from one input tone. Keep the figure for your final demonstration.
