@@ -1,4 +1,4 @@
-function efft()
+function X = efft(x)
 N = length(x);
 if N==1
     X = x;
