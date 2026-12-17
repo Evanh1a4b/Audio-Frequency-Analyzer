@@ -1,26 +1,37 @@
 # MATLAB Audio Frequency Analyzer
 
-A MATLAB learning project for measuring which frequencies are present in a WAV recording. The App Designer interface lets you choose a channel and time interval, see the selected waveform, and measure its strongest frequency using a one-sided FFT amplitude spectrum.
+Open a WAV file, select a channel and time interval, and measure the strongest nonzero frequency. The app displays the full waveform, selection boundaries, and a one-sided amplitude spectrum.
 
-Open MATLAB in the Work folder and run AudioFrequencyAnalyzer. Choose Load WAV to select a recording, then click Analyze. The [Word project plan](MATLAB%20Audio%20Frequency%20Analyzer%20Project%20Plan.docx) includes the implementation milestones, test signals, and reading guide.
+## Run the App Designer version
 
-## From samples to a spectrum
+Use MATLAB Desktop (tested in R2026b). Set Current Folder to [Work](Work), then enter `AudioFrequencyAnalyzer` in the Command Window. Keep the app, computeSpectrum.m and analyzeClip.m together. Keep the Resources folder beside Work so the demo scripts can find the recordings.
 
-This project builds on the Sampling / Aliasing Visualizer. The visualizer starts with a known frequency and generates samples. The analyzer starts with samples and their sampling rate and estimates the frequencies they contain.
+1. Click **Load WAV** and select [flightPractice.wav](Resources/flightPractice.wav).
+2. Select channel 1, enter 0 and 1 seconds, and click **Analyze**. Look for 440 Hz at amplitude 0.5, 8,000 samples and 1 Hz bin spacing.
+3. Change the interval to 1–2 seconds and click **Analyze** again. The peak moves to 880 Hz at 0.35. Channel 2 gives 660 Hz at 0.4 in the first second and a constant 0.25 in the second.
 
-The first milestone is a known-answer test. A one-second, 440 Hz sine wave sampled at 8,000 samples per second with amplitude 0.5 should produce a peak at 440 Hz with amplitude 0.5. A second experiment changes the tone to 440.5 Hz to explore how interval length affects the measured spectrum.
-
-## Features
-
-- Load a WAV file and display its sampling rate, duration, and channel count.
-- Select a channel and highlight the analysis interval on the waveform.
-- Plot the one-sided amplitude spectrum in hertz and report the strongest nonzero-frequency peak, its amplitude, and the FFT bin spacing.
-- Verify the calculation with known tones, silence, stereo channels, and signals at the Nyquist frequency.
+The start time is included and the end is excluded. A constant has only a DC component. The peak search skips DC and reports no nonzero peak for constant signals. Amplitudes use the sample scale. A strong harmonic can be the largest peak even when the perceived pitch is lower.
 
 ## Custom FFT experiment
 
-[Work/efft.m](Work/efft.m) explores how to compute the discrete Fourier transform. For even lengths it splits the samples into two interleaved sequences, transforms each recursively, and combines the results with complex phase factors. For odd lengths greater than one it evaluates the DFT directly.
+[efft.m](Work/efft.m) computes the forward transform and [iefft.m](Work/iefft.m) reconstructs the samples. Both use recursive splitting for even lengths and direct transforms for odd lengths. The analyzer uses MATLAB’s built-in FFT.
 
-**Status — in progress.** The current declaration `function efft()` omits the input and output used by the body. The intended interface is `function X = efft(x)`. The app uses MATLAB’s built-in `fft` in [computeSpectrum.m](Work/computeSpectrum.m).
+Both functions passed 24 MATLAB cases covering real and complex row and column vectors of lengths 1, 8, 9, 10, 64 and 125. The maximum absolute error across forward, inverse and round-trip comparisons was 1.29 × 10⁻¹¹.
 
-After correcting the declaration, compare the complex outputs of `efft(x)` and `fft(x)` for lengths 1, 8, 9 and 10. Test row and column vectors and check that the output shape matches the input. Comparing complex values catches phase errors that magnitude plots can hide.
+## Reproduce the measurements
+
+Run these scripts from Work. Each uses base MATLAB.
+
+- `verifySpectrum` checks generated tones, odd and even sample counts, silence and DC.
+- `analyzeRecording` checks all four channel and interval combinations and plots their spectra.
+- `leakageExperiment` regenerates the comparison below. To repeat in the app, load [leakageTone.wav](Resources/leakageTone.wav) and analyze 0–1 and 0–2 seconds. Zoom to 435–446 Hz.
+
+![Measured FFT peaks for three tone and duration combinations](Work/leakage-comparison.png)
+
+At one second the bins are 1 Hz apart. The 440.5 Hz tone falls halfway between two bins and the largest measured amplitude is about 0.3185. Over two seconds the bins are 0.5 Hz apart and the recording contains 881 complete cycles. The peak then lands at 440.5 Hz with amplitude 0.5.
+
+## Test results
+
+The App Designer callbacks passed the four stereo cases, the 0.25 s and 0.5 s intervals, and the two-second selection (880 Hz at 0.275). Switching to [shortMono.wav](Resources/shortMono.wav) produced 400 Hz at 0.5 with 4 Hz spacing. Five invalid selections triggered errors. Cancelling preserved the readout. The automated run simulated file selection and captured alert messages.
+
+[Project plan](MATLAB%20Audio%20Frequency%20Analyzer%20Project%20Plan.docx)
