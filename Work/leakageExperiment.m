@@ -1,6 +1,6 @@
 %% Compare a bin-centered reference with two intervals of the same WAV.
 here = fileparts(mfilename('fullpath'));
-[tone,fs] = audioread(fullfile(here,'..','Resources','leakageTone.wav'));
+[tone,fs] = audioread(fullfile(here,'leakageTone.wav'));
 reference = 0.5*sin(2*pi*440*(0:fs-1)'/fs);
 signals = {reference, tone(1:fs), tone};
 labels = {'440 Hz over 1 s','440.5 Hz over 1 s','440.5 Hz over 2 s'};

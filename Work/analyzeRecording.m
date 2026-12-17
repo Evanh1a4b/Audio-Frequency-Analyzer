@@ -1,6 +1,6 @@
 %% Measure both channels over the two one-second intervals.
 here = fileparts(mfilename('fullpath'));
-[data,fs] = audioread(fullfile(here,'..','Resources','flightPractice.wav'));
+[data,fs] = audioread(fullfile(here,'flightPractice.wav'));
 expectedHz = [440 880; 660 NaN];
 expectedHeight = [0.5 0.35; 0.4 NaN];
 figure('Name','Stereo recording');
